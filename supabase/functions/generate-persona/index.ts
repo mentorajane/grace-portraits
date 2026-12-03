@@ -254,7 +254,9 @@ serve(async (req) => {
       try {
         console.log(`Generating ${style.name}...`);
 
-        const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        let response!: Response;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${LOVABLE_API_KEY}`,
@@ -282,6 +284,12 @@ serve(async (req) => {
             modalities: ['image', 'text']
           }),
         });
+
+          if (response.status < 500 || attempt === 3) break;
+          console.warn(`AI upstream ${response.status} for ${style.name}, retry ${attempt}`);
+          await response.body?.cancel();
+          await wait(1500 * attempt);
+        }
 
         if (!response.ok) {
           const quotaError = normalizeQuotaError(response.status);
