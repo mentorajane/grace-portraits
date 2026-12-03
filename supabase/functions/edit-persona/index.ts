@@ -31,7 +31,9 @@ Deno.serve(async (req) => {
       return json({ error: 'Imagem inválida' }, 400);
     }
 
-    const res = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    let res!: Response;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      res = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -43,6 +45,12 @@ Deno.serve(async (req) => {
         modalities: ['image', 'text'],
       }),
     });
+      if (res.status < 500 || attempt === 3) break;
+      console.warn(`AI upstream ${res.status}, retry ${attempt}`);
+      await res.body?.cancel();
+      await new Promise((r) => setTimeout(r, 1500 * attempt));
+    }
+    if (res.status >= 500) { console.error(res.status, await res.text()); return json({ error: 'O serviço de IA está temporariamente indisponível. Tente novamente em alguns instantes.' }, 503); }
     if (res.status === 402) return json({ error: 'Créditos de IA esgotados. Adicione créditos ao workspace.' }, 402);
     if (res.status === 429) return json({ error: 'Muitas solicitações. Aguarde um pouco e tente novamente.' }, 429);
     if (!res.ok) { console.error(res.status, await res.text()); return json({ error: 'Falha ao editar a imagem' }, 500); }
