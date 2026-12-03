@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Heart, Download, Copy, FileText, X, Trash2, ArrowLeft } from "lucide-react";
+import { Heart, Download, Copy, FileText, X, Trash2, ArrowLeft, MessageSquare } from "lucide-react";
+import EditChat from "@/components/EditChat";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useImageContext } from "@/contexts/ImageContext";
@@ -16,6 +17,7 @@ interface ImageCardProps {
 
 const ImageCard = ({ image }: ImageCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const { toggleFavorite, deleteImage } = useImageContext();
 
   const handleToggleFavorite = (e?: React.MouseEvent) => {
@@ -125,6 +127,16 @@ const ImageCard = ({ image }: ImageCardProps) => {
           <Download className="w-5 h-5" />
         </Button>
 
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}
+          className={btnClass}
+          title="Editar com chat"
+        >
+          <MessageSquare className="w-5 h-5" />
+        </Button>
+
         {isLightbox && (
           <Button
             variant="ghost"
@@ -140,9 +152,13 @@ const ImageCard = ({ image }: ImageCardProps) => {
     );
   };
 
+  const chat = isEditing ? (
+    <EditChat imageUrl={image.generated_image_url} styleName={image.style_name} onClose={() => setIsEditing(false)} />
+  ) : null;
+
   if (isExpanded) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/95 flex flex-col animate-fade-in overflow-y-auto">
+      <>{chat}<div className="fixed inset-0 z-50 bg-black/95 flex flex-col animate-fade-in overflow-y-auto">
         {/* Top bar - sempre visível */}
         <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-black border-b border-white/20 shadow-lg">
           <Button
@@ -194,12 +210,13 @@ const ImageCard = ({ image }: ImageCardProps) => {
             </pre>
           </div>
         </div>
-      </div>
+      </div></>
     );
   }
 
   return (
     <div className="group relative animate-scale-in">
+      {chat}
       <div
         className="relative overflow-hidden rounded-2xl shadow-elegant hover:shadow-medium transition-smooth bg-persona-light cursor-pointer"
         onClick={() => setIsExpanded(true)}
