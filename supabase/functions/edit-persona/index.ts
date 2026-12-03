@@ -4,7 +4,11 @@ import { z } from 'npm:zod@3';
 
 const AI_MODEL = 'google/gemini-3-pro-image';
 
-const IDENTITY = `You are editing an existing photo. ABSOLUTE IDENTITY LOCK: keep the exact same person — identical face, facial features, skin tone, eye shape, nose, lips, body type and proportions. Change ONLY what the user requests below. Keep everything else unchanged. Photorealistic result.`;
+const IDENTITY = `ABSOLUTE IDENTITY LOCK — HIGHEST PRIORITY. This is a minimal, local photo EDIT of the attached image, NOT the creation of a new person. The output MUST show the SAME HUMAN BEING, pixel-faithful to their real face and body. Treat the face region as frozen: copy it from the input exactly.
+STRICTLY FORBIDDEN: beautify, slim, thicken, age or de-age, smooth skin, remove blemishes, whiten teeth, enlarge eyes, reshape nose, sharpen jaw, alter ethnicity or gender expression, change skin tone, body proportions, height, weight, muscle tone, chest or hip size, hands, tattoos, scars or eye color, or apply any AI beauty filter.
+PRESERVE EXACTLY (100%): face shape, forehead, jawline, chin, cheekbones, nose, lips, mouth, teeth, ears, eye shape/spacing/color, eyelids, eyebrows, every freckle, mole, scar, wrinkle and birthmark, skin tone and texture, neck, shoulders, torso, arms, hands, waist, hips, legs, overall body type and silhouette. Hair and facial hair stay identical UNLESS the requested edit explicitly asks to change them; even then keep the same natural hair color unless told otherwise.
+When the edit changes expression or pose, move only the muscles/limbs needed while keeping the identical facial structure. A close family member must instantly recognize the exact same person.
+Change ONLY what the request below asks for; keep everything else (lighting, framing, background, clothes) unchanged unless the request names it. If in doubt, copy the original face and body IDENTICALLY. Photorealistic result.`;
 
 const Body = z.object({
   imageUrl: z.string().min(10).max(15_000_000),
